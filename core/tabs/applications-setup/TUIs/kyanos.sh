@@ -5,8 +5,7 @@
 install_kyanos() {
     printf "%b\n" "${YELLOW}Installing Kyanos...${RC}"
     
-    # Kyanos requires Linux kernel 3.10+ 
-    KERNEL_VERSION=$(uname -r | cut -d. -f1-2)
+    # Kyanos requires Linux kernel 3.10+
     printf "%b\n" "${CYAN}Kernel version: $(uname -r)${RC}"
     
     # Download latest release

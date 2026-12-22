@@ -59,12 +59,12 @@ installHomebrew() {
         # bash
         if [ -f "$HOME/.bashrc" ]; then
             grep -q 'brew shellenv' "$HOME/.bashrc" 2>/dev/null || \
-                printf '\neval "$(%s/bin/brew shellenv)"\n' "$BREW_PREFIX" >> "$HOME/.bashrc"
+                printf "\neval \"\$(%s/bin/brew shellenv)\"\n" "$BREW_PREFIX" >> "$HOME/.bashrc"
         fi
         # zsh
         if [ -f "$HOME/.zshrc" ]; then
             grep -q 'brew shellenv' "$HOME/.zshrc" 2>/dev/null || \
-                printf '\neval "$(%s/bin/brew shellenv)"\n' "$BREW_PREFIX" >> "$HOME/.zshrc"
+                printf "\neval \"\$(%s/bin/brew shellenv)\"\n" "$BREW_PREFIX" >> "$HOME/.zshrc"
         fi
         # fish
         FISH_CONF="$HOME/.config/fish/conf.d"

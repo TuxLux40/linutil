@@ -11,18 +11,24 @@ install_kde_packages() {
     printf "%b\n" "${YELLOW}Installing KDE packages...${RC}"
     case "$PACKAGER" in
         apt-get|nala)
+            # Word splitting is intentional: KDE_PACKAGES is a space-separated list.
+            # shellcheck disable=SC2086
             "$ESCALATION_TOOL" "$PACKAGER" install -y $KDE_PACKAGES || true
             ;;
         zypper)
+            # shellcheck disable=SC2086
             "$ESCALATION_TOOL" "$PACKAGER" --non-interactive install $KDE_PACKAGES || true
             ;;
         dnf)
+            # shellcheck disable=SC2086
             "$ESCALATION_TOOL" "$PACKAGER" install -y $KDE_PACKAGES || true
             ;;
         pacman)
+            # shellcheck disable=SC2086
             "$ESCALATION_TOOL" "$PACKAGER" -S --needed --noconfirm $KDE_PACKAGES || true
             ;;
         xbps-install)
+            # shellcheck disable=SC2086
             "$ESCALATION_TOOL" "$PACKAGER" -Sy $KDE_PACKAGES || true
             ;;
         *)

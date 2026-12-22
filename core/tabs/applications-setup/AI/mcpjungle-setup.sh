@@ -1,6 +1,8 @@
 #!/bin/sh -e
 
-. "$(dirname "$0")/honcho-setup.sh"
+# The TUI runs scripts from their parent directory.
+# shellcheck source=SCRIPTDIR/honcho-setup.sh
+. ./honcho-setup.sh
 
 JUNGLE_URL=""
 JUNGLE_TOKEN=""

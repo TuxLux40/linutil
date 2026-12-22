@@ -15,9 +15,13 @@ installDeckyLoader() {
     fi
 
     # Download and execute the installation script
-    if bash <(curl -sSL https://raw.githubusercontent.com/unlbslk/arch-deckify/refs/heads/main/setup_deckyloader.sh); then
+    tmp=$(mktemp)
+    if curl -fsSL https://raw.githubusercontent.com/unlbslk/arch-deckify/refs/heads/main/setup_deckyloader.sh -o "$tmp" \
+        && bash "$tmp"; then
+        rm -f "$tmp"
         printf "%b\n" "${GREEN}Decky Plugin Loader installed successfully.${RC}"
     else
+        rm -f "$tmp"
         printf "%b\n" "${RED}Error: Failed to install Decky Plugin Loader.${RC}"
         exit 1
     fi

@@ -58,7 +58,7 @@ get_current_brightness() {
 get_unique_resolutions() {
     monitor="$1"
     xrandr_output=$(xrandr)
-    available_resolutions=$(printf "%s" "$xrandr_output" | sed -n "/$monitor connected/,/^[^ ]/p" | grep -oP '\d+x\d+' | sort -u)
+    available_resolutions=$(printf "%s" "$xrandr_output" | sed -n "/$monitor connected/,/^[^ ]/p" | grep -oE '[0-9]+x[0-9]+' | sort -u)
     
     standard_resolutions="1920x1080 1280x720 1600x900 2560x1440 3840x2160"
     

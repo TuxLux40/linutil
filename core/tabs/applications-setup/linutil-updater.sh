@@ -36,7 +36,7 @@ updateLinutil() {
     rustup default stable
 
     INSTALLED_VERSION=$(cargo install --list | grep "linutil_tui" | awk '{print $2}' | tr -d 'v:')
-    LATEST_VERSION=$(curl -s https://crates.io/api/v1/crates/linutil_tui | grep -oP '"max_version":\s*"\K[^"]+')
+    LATEST_VERSION=$(curl -s https://crates.io/api/v1/crates/linutil_tui | sed -n 's/.*"max_version":[[:space:]]*"\([^"]*\)".*/\1/p')
 
     if [ "$INSTALLED_VERSION" = "$LATEST_VERSION" ]; then
         printf "%b\n" "${GREEN}linutil_tui is up to date.${RC}"

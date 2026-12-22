@@ -195,9 +195,11 @@ EOF
     write_if_changed "$tmp" "$PROC_COREDUMP_FILE"; rm -f "$tmp"
 
     if command_exists systemctl; then
-        [ "$DRY_RUN" = "1" ] \
-            && printf "%b\n" "${CYAN}[DRY RUN] Would run: systemctl daemon-reload${RC}" \
-            || run_root systemctl daemon-reload
+        if [ "$DRY_RUN" = "1" ]; then
+            printf "%b\n" "${CYAN}[DRY RUN] Would run: systemctl daemon-reload${RC}"
+        else
+            run_root systemctl daemon-reload
+        fi
     fi
 
     if command_exists systemctl && proc_confirm_hidepid; then
@@ -360,8 +362,10 @@ run_aide() {
         esac
     fi
 
-    command_exists aide && aide --version >/dev/null 2>&1 \
-        || { printf "%b\n" "${RED}AIDE binary not working; skipping${RC}"; return 1; }
+    if ! command_exists aide || ! aide --version >/dev/null 2>&1; then
+        printf "%b\n" "${RED}AIDE binary not working; skipping${RC}"
+        return 1
+    fi
 
     if [ "$DRY_RUN" = "1" ]; then
         printf "%b\n" "${CYAN}[DRY RUN] Would run: aide --config-check${RC}"
@@ -481,8 +485,9 @@ run_firewall() {
             desktop)
                 run_root firewall-cmd --set-default-zone=public
                 for svc in ssh http https; do
-                    run_root firewall-cmd --permanent --query-service="$svc" >/dev/null 2>&1 \
-                        && run_root firewall-cmd --permanent --remove-service="$svc" || true
+                    if run_root firewall-cmd --permanent --query-service="$svc" >/dev/null 2>&1; then
+                        run_root firewall-cmd --permanent --remove-service="$svc" || true
+                    fi
                 done
                 run_root firewall-cmd --reload
                 printf "%b\n" "${GREEN}Desktop firewall defaults applied. No inbound services opened automatically.${RC}"
@@ -744,7 +749,9 @@ aa_setup_systemd_boot() {
         if command_exists kernel-install; then
             find /lib/modules -maxdepth 1 -mindepth 1 -type d 2>/dev/null | while IFS= read -r k; do
                 ver=$(basename "$k")
-                [ -f "$k/vmlinuz" ] && kernel-install add "$ver" "$k/vmlinuz" || true
+                if [ -f "$k/vmlinuz" ]; then
+                    kernel-install add "$ver" "$k/vmlinuz" || true
+                fi
             done
         elif command_exists mkinitcpio; then
             mkinitcpio -P
@@ -768,7 +775,9 @@ aa_setup_systemd_boot() {
             mv "$tmp" "$entry"; changed=$((changed+1))
         done
         printf "%b\n" "${GREEN}✓ systemd-boot: updated $changed entries.${RC}"
-        command_exists bootctl && bootctl update 2>/dev/null || true
+        if command_exists bootctl; then
+            bootctl update 2>/dev/null || true
+        fi
         AA_UPDATED=true; return
     fi
     printf "%b\n" "${RED}systemd-boot detected but no config source found.${RC}"; exit 1
@@ -906,7 +915,8 @@ run_apparmor() {
     [ -r "/boot/config-$(uname -r)" ] && cfg="/boot/config-$(uname -r)"
     [ -r "/proc/config.gz" ]           && cfg="/proc/config.gz"
     if [ -n "$cfg" ]; then
-        cat_cmd=cat; [ "$cfg" = "/proc/config.gz" ] && cat_cmd=zcat
+        cat_cmd='cat'
+        [ "$cfg" = "/proc/config.gz" ] && cat_cmd='zcat'
         $cat_cmd "$cfg" | grep -q '^CONFIG_SECURITY_APPARMOR=y' || {
             printf "%b\n" "${RED}Kernel lacks CONFIG_SECURITY_APPARMOR=y. Install an apparmor-capable kernel first.${RC}"
             exit 1
@@ -1197,6 +1207,8 @@ run_tailscale() {
         run_root cp "$TAILSCALE_NFTABLES" "$backup"
 
         TMP_FILE=$(run_root mktemp /tmp/linutil-nftables.XXXXXX)
+        # awk program is single-quoted so $0 is passed through to awk.
+        # shellcheck disable=SC2016
         run_root awk '
             BEGIN{in_forward=0;inserted=0}
             {

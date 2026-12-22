@@ -186,6 +186,8 @@ for file in "${CANDIDATES[@]}"; do
   before_count="$(count_problem_chars "$file")"
 
   tmp="$(mktemp)"
+  # RETURN traps fire when the surrounding function returns.
+  # shellcheck disable=SC2317
   cleanup_tmp() { rm -f -- "$tmp"; }
   trap cleanup_tmp RETURN
 

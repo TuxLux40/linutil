@@ -1,8 +1,10 @@
 # Auditd Setup Script Integration for linutil
 
-**Date**: 2026-05-08  
-**Status**: ✅ Complete  
+**Date**: 2026-05-08
+**Status**: Complete
 **Integration**: Linutil Security Tab
+
+> Current tree note: `core/tabs/security/auditd-setup.sh` is now a thin wrapper that runs `security-hardening.sh auditd`. The historical implementation notes below describe the original standalone script.
 
 ---
 
@@ -16,7 +18,7 @@ I've created and integrated a comprehensive `auditd-setup.sh` script into the li
 
 ### 1. New Script: `core/tabs/security/auditd-setup.sh`
 
-**Location**: `/home/oliver/Projects/linutil/core/tabs/security/auditd-setup.sh`  
+**Location**: `core/tabs/security/auditd-setup.sh`
 **Status**: ✅ Created and executable  
 **Lines**: 224  
 

@@ -127,10 +127,11 @@ EOF
 }
 
 setupIntelCPU() {
-    installIntelUndervolt && configureIntelUndervolt || {
-        printf "%b\n" "${RED}Intel undervolt setup failed.${RC}"
-        return 1
-    }
+    if installIntelUndervolt && configureIntelUndervolt; then
+        return 0
+    fi
+    printf "%b\n" "${RED}Intel undervolt setup failed.${RC}"
+    return 1
 }
 
 # ---- AMD CPU ----

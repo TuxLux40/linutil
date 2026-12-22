@@ -1,4 +1,5 @@
-#!/usr/bin/env bash -e
+#!/bin/bash
+set -e
 
 . ../../common-script.sh
 
@@ -35,7 +36,8 @@ detectHardware() {
     grep -q "GenuineIntel" /proc/cpuinfo && CPU_VENDOR="intel"
     grep -q "AuthenticAMD" /proc/cpuinfo && CPU_VENDOR="amd"
     CPU_MODEL=$(grep "model name" /proc/cpuinfo | head -1 | cut -d: -f2 | xargs)
-    printf "%b\n" "${CYAN}CPU: ${CPU_MODEL}${RC}"
+    printf "%b\n" "${CYAN}CPU: ${CPU_MODEL} (${CPU_VENDOR:-unknown})${RC}"
+    printf "%b\n" "${CYAN}Laptop chassis: ${IS_LAPTOP}${RC}"
 
     # Intel GPU: distinguish iHD-capable (Broadwell+) vs legacy i965 (Haswell-)
     if lspci 2>/dev/null | grep -iE "VGA|3D|Display" | grep -qi "Intel"; then

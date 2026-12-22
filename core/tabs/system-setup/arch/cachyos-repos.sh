@@ -3,8 +3,8 @@
 . ../../common-script.sh
 
 checkRepo() {
-    isInstalled=$(cat /etc/pacman.conf | grep "(cachyos\|cachyos-v3\|cachyos-core-v3\|cachyos-extra-v3\|cachyos-testing-v3\|cachyos-v4\|cachyos-core-v4\|cachyos-extra-v4\|cachyos-znver4\|cachyos-core-znver4\|cachyos-extra-znver4)")
-    isCommented=$(cat /etc/pacman.conf | grep "cachyos\|cachyos-v3\|cachyos-core-v3\|cachyos-extra-v3\|cachyos-testing-v3\|cachyos-v4\|cachyos-core-v4\|cachyos-extra-v4\|cachyos-znver4\|cachyos-core-znver4\|cachyos-extra-znver4" | grep -v "#\[" | grep "\[")
+    isInstalled=$(grep "(cachyos\|cachyos-v3\|cachyos-core-v3\|cachyos-extra-v3\|cachyos-testing-v3\|cachyos-v4\|cachyos-core-v4\|cachyos-extra-v4\|cachyos-znver4\|cachyos-core-znver4\|cachyos-extra-znver4)" /etc/pacman.conf)
+    isCommented=$(grep "cachyos\|cachyos-v3\|cachyos-core-v3\|cachyos-extra-v3\|cachyos-testing-v3\|cachyos-v4\|cachyos-core-v4\|cachyos-extra-v4\|cachyos-znver4\|cachyos-core-znver4\|cachyos-extra-znver4" /etc/pacman.conf | grep -v "#\[" | grep "\[")
 }
 
 setupRepos() {
@@ -23,10 +23,10 @@ setupRepos() {
 
 setDefaultKernel() {
     checkRepo
-    if [ ! -z "$isInstalled" ] && [ ! -z "$isCommented" ]; then
+    if [ -n "$isInstalled" ] && [ -n "$isCommented" ]; then
         "$ESCALATION_TOOL" "$PACKAGER" -S --needed --noconfirm linux-cachyos-lts linux-cachyos-lts-headers linux-cachyos linux-cachyos-headers
 
-        oldDefaultKernel=$(cat /etc/default/grub | grep GRUB_DEFAULT | awk 'NR==1{print}')
+        oldDefaultKernel=$(grep GRUB_DEFAULT /etc/default/grub | awk 'NR==1{print}')
         newDefaultKernel='GRUB_DEFAULT="Advanced options for Arch Linux>Arch Linux, with Linux linux-cachyos-lts"'
 
         "$ESCALATION_TOOL" sed -i "s/${oldDefaultKernel}/${newDefaultKernel}/g" /etc/default/grub ||
@@ -38,9 +38,9 @@ setDefaultKernel() {
 }
 
 resetDefaultKernel() {
-    oldDefaultKernel=$(cat /etc/default/grub | grep GRUB_DEFAULT | awk 'NR==1{print}')
+    oldDefaultKernel=$(grep GRUB_DEFAULT /etc/default/grub | awk 'NR==1{print}')
 
-    if "$oldDefaultKernel" -eq "GRUB_DEFAULT=\"Advanced options for Arch Linux>Arch Linux, with Linux linux-cachyos-lts\""; then
+    if [ "$oldDefaultKernel" = 'GRUB_DEFAULT="Advanced options for Arch Linux>Arch Linux, with Linux linux-cachyos-lts"' ]; then
         newDefaultKernel="GRUB_DEFAULT=0"
 
         "$ESCALATION_TOOL" sed -i "s/${oldDefaultKernel}/${newDefaultKernel}/g" /etc/default/grub ||
@@ -53,7 +53,7 @@ resetDefaultKernel() {
 
 removeRepos() {
     checkRepo
-    if [ ! -z "$isInstalled" ]; then
+    if [ -n "$isInstalled" ]; then
         printf "%b\n" "Removing CachyOS repo.."
         curl https://mirror.cachyos.org/cachyos-repo.tar.xz -o cachyos-repo.tar.xz
         tar xvf cachyos-repo.tar.xz && cd cachyos-repo
