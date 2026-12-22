@@ -27,7 +27,7 @@ installThreema() {
                 flatpak install -y flathub ch.threema.threema-web-desktop
                 ;;
             *)
-                printf "%b\n" "${RED}Unsupported package manager: "$PACKAGER"${RC}"
+                printf "%b\n" "${RED}Unsupported package manager: ${PACKAGER}${RC}"
                 exit 1
                 ;;
         esac

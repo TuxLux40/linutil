@@ -51,8 +51,13 @@ spin() {
     printf '\033[?25l'
     _i=0
     while kill -0 "$_pid" 2>/dev/null; do
-        printf '\r  %b%s%b %s ' "$CYAN" \
-            "$(printf '%s' '|/-\' | cut -c $((_i % 4 + 1)))" "$RC" "$_msg"
+        case $((_i % 4)) in
+            0) _spin='|' ;;
+            1) _spin='/' ;;
+            2) _spin='-' ;;
+            *) _spin='*' ;;
+        esac
+        printf '\r  %b%s%b %s ' "$CYAN" "$_spin" "$RC" "$_msg"
         _i=$((_i + 1))
         sleep 0.1 2>/dev/null || true
     done

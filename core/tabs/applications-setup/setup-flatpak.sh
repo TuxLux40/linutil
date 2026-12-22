@@ -1,6 +1,6 @@
 #!/bin/sh -e
 
-if ! type checkEnv > /dev/null 2>&1; then
+if ! command -v checkEnv > /dev/null 2>&1; then
     . ../common-script.sh
 fi
 

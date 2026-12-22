@@ -54,12 +54,10 @@ printf "%b\n" "${CYAN}Installing: $PACKAGES_TO_INSTALL${RC}"
 
 # Function to install package with Flatpak fallback
 install_with_fallback() {
-    local pkg="$1"
-    local pkg_manager="$2"
-    local escalation="$3"
-    
+    pkg="$1"
+
     # Check if this package is preferred for Flatpak
-    local use_flatpak=0
+    use_flatpak=0
     for flatpak_pkg in $FLATPAK_PREFERRED; do
         if [ "$pkg" = "$flatpak_pkg" ]; then
             use_flatpak=1
@@ -86,7 +84,7 @@ case "$PACKAGER" in
     pacman)
         printf "%b\n" "${YELLOW}Installing from official repositories...${RC}"
         for pkg in $PACKAGES_TO_INSTALL; do
-            install_with_fallback "$pkg" "$PACKAGER" "$ESCALATION_TOOL" && continue
+            install_with_fallback "$pkg" && continue
             "$ESCALATION_TOOL" "$PACKAGER" -S --needed --noconfirm "$pkg" 2>/dev/null || {
                 printf "%b\n" "${YELLOW}[!] Skipping $pkg (not found in official repos)${RC}"
                 if [ -n "$AUR_HELPER" ]; then
@@ -101,7 +99,7 @@ case "$PACKAGER" in
         printf "%b\n" "${YELLOW}Installing from apt repositories...${RC}"
         "$ESCALATION_TOOL" "$PACKAGER" update
         for pkg in $PACKAGES_TO_INSTALL; do
-            install_with_fallback "$pkg" "$PACKAGER" "$ESCALATION_TOOL" && continue
+            install_with_fallback "$pkg" && continue
             "$ESCALATION_TOOL" "$PACKAGER" install -y "$pkg" 2>/dev/null || {
                 printf "%b\n" "${YELLOW}[!] Skipping $pkg (conflict or not available)${RC}"
             }
@@ -110,7 +108,7 @@ case "$PACKAGER" in
     dnf)
         printf "%b\n" "${YELLOW}Installing from dnf repositories...${RC}"
         for pkg in $PACKAGES_TO_INSTALL; do
-            install_with_fallback "$pkg" "$PACKAGER" "$ESCALATION_TOOL" && continue
+            install_with_fallback "$pkg" && continue
             "$ESCALATION_TOOL" "$PACKAGER" install -y "$pkg" 2>/dev/null || {
                 printf "%b\n" "${YELLOW}[!] Skipping $pkg (conflict or not available)${RC}"
             }
@@ -119,7 +117,7 @@ case "$PACKAGER" in
     zypper)
         printf "%b\n" "${YELLOW}Installing from zypper repositories...${RC}"
         for pkg in $PACKAGES_TO_INSTALL; do
-            install_with_fallback "$pkg" "$PACKAGER" "$ESCALATION_TOOL" && continue
+            install_with_fallback "$pkg" && continue
             "$ESCALATION_TOOL" "$PACKAGER" install -y "$pkg" 2>/dev/null || {
                 printf "%b\n" "${YELLOW}[!] Skipping $pkg (conflict or not available)${RC}"
             }
@@ -128,7 +126,7 @@ case "$PACKAGER" in
     apk)
         printf "%b\n" "${YELLOW}Installing from apk repositories...${RC}"
         for pkg in $PACKAGES_TO_INSTALL; do
-            install_with_fallback "$pkg" "$PACKAGER" "$ESCALATION_TOOL" && continue
+            install_with_fallback "$pkg" && continue
             "$ESCALATION_TOOL" "$PACKAGER" add "$pkg" 2>/dev/null || {
                 printf "%b\n" "${YELLOW}[!] Skipping $pkg (conflict or not available)${RC}"
             }
@@ -137,7 +135,7 @@ case "$PACKAGER" in
     xbps-install)
         printf "%b\n" "${YELLOW}Installing from xbps repositories...${RC}"
         for pkg in $PACKAGES_TO_INSTALL; do
-            install_with_fallback "$pkg" "$PACKAGER" "$ESCALATION_TOOL" && continue
+            install_with_fallback "$pkg" && continue
             "$ESCALATION_TOOL" "$PACKAGER" -S "$pkg" 2>/dev/null || {
                 printf "%b\n" "${YELLOW}[!] Skipping $pkg (conflict or not available)${RC}"
             }

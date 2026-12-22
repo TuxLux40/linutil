@@ -81,10 +81,12 @@ read -r RPATH; RPATH=${RPATH:-/}
 printf "%b" "Local mount point: "
 read -r MPOINT
 [ -z "$MPOINT" ] && { printf "%b\n" "${RED}Mount point required.${RC}"; exit 1; }
+# Match a literal leading tilde from user input; tilde expansion is not wanted here.
+# shellcheck disable=SC2088
 case "$MPOINT" in
-    "~/"*) MPOINT="/home/$(id -un)/${MPOINT#~/}" ;;
-    "~")   MPOINT="/home/$(id -un)" ;;
-    "/home/$(id -un)/~/"*) MPOINT="/home/$(id -un)/${MPOINT#/home/$(id -un)/~/}" ;;
+    '~/'*) MPOINT="/home/$(id -un)/${MPOINT#~/}" ;;
+    '~')   MPOINT="/home/$(id -un)" ;;
+    "/home/$(id -un)/~/"*) MPOINT="/home/$(id -un)/${MPOINT#"/home/$(id -un)/~/"}" ;;
     "/"*)  ;;
     *)     printf "%b\n" "${RED}Mount point must be an absolute path (e.g. /home/$(id -un)/nas).${RC}"; exit 1 ;;
 esac
@@ -162,6 +164,9 @@ WantedBy=default.target
 EOF
 
 systemctl --user daemon-reload
-systemctl --user enable --now "sshfs-${RHOST}.service" && \
-    printf "%b\n" "${GREEN}Mounted and enabled at login: $RUSER@$RHOST:$RPATH -> $MPOINT${RC}" || \
-    { printf "%b\n" "${RED}Mount failed. Check your SSH key and remote host.${RC}"; exit 1; }
+if systemctl --user enable --now "sshfs-${RHOST}.service"; then
+    printf "%b\n" "${GREEN}Mounted and enabled at login: $RUSER@$RHOST:$RPATH -> $MPOINT${RC}"
+else
+    printf "%b\n" "${RED}Mount failed. Check your SSH key and remote host.${RC}"
+    exit 1
+fi

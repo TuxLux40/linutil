@@ -47,4 +47,18 @@ jobs:
       - name: Check for bashisms
         run: |
           IFS=' ' read -r -a file_array <<< "$FILES"
-          checkbashisms "${file_array[@]}"
+          posix_files=()
+          for file in "${file_array[@]}"; do
+            [ -n "$file" ] || continue
+            [ "$file" = "none" ] && continue
+            shebang=$(head -n 1 "$file" || true)
+            case "$shebang" in
+              *bash*) continue ;;
+            esac
+            posix_files+=("$file")
+          done
+          if [ "${#posix_files[@]}" -eq 0 ]; then
+            echo "No POSIX shell scripts to check."
+            exit 0
+          fi
+          checkbashisms "${posix_files[@]}"

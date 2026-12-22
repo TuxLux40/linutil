@@ -15,9 +15,13 @@ installDeckify() {
     fi
 
     # Download and execute the installation script
-    if bash <(curl -sSL https://raw.githubusercontent.com/unlbslk/arch-deckify/refs/heads/main/install.sh); then
+    tmp=$(mktemp)
+    if curl -fsSL https://raw.githubusercontent.com/unlbslk/arch-deckify/refs/heads/main/install.sh -o "$tmp" \
+        && bash "$tmp"; then
+        rm -f "$tmp"
         printf "%b\n" "${GREEN}Deckify installed successfully.${RC}"
     else
+        rm -f "$tmp"
         printf "%b\n" "${RED}Error: Failed to install Deckify.${RC}"
         exit 1
     fi

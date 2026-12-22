@@ -77,7 +77,9 @@ ensure_runtime_dir() {
 		return 0
 	fi
 
-	[ -d "$RUNTIME_DIR" ] && [ ! -L "$RUNTIME_DIR" ] || fail "runtime path is unsafe: $RUNTIME_DIR"
+	if [ ! -d "$RUNTIME_DIR" ] || [ -L "$RUNTIME_DIR" ]; then
+		fail "runtime path is unsafe: $RUNTIME_DIR"
+	fi
 	runtime_owner=$(stat -c '%u' -- "$RUNTIME_DIR" 2>/dev/null) || fail "unable to inspect runtime path: $RUNTIME_DIR"
 	[ "$runtime_owner" = "$(id -u)" ] || fail "runtime path is not owned by the current user: $RUNTIME_DIR"
 	chmod 0700 "$RUNTIME_DIR"

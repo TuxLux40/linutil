@@ -263,7 +263,9 @@ find_game_config() {
 		case "$selection" in
 		'' | *[!0-9]*) fail "Invalid configuration selection." ;;
 		esac
-		[ "$selection" -ge 1 ] && [ "$selection" -le "$candidate_count" ] || fail "Invalid configuration selection."
+		if [ "$selection" -lt 1 ] || [ "$selection" -gt "$candidate_count" ]; then
+			fail "Invalid configuration selection."
+		fi
 		CONFIG_PATH=$(sed -n "${selection}p" "$CANDIDATES_FILE")
 		;;
 	esac

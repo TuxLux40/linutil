@@ -10,8 +10,6 @@ docs/public/
 docs/.hugo_build.lock
 docs/resources/
 
-.claude/settings.local.json
-
 # OS system files
 .DS_Store
 .DS_Store?

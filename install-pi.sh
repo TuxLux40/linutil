@@ -5,10 +5,10 @@
 # where building from source via cargo takes a very long time.
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/tuxlux40/linutil/main/install-pi.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/TuxLux40/linutil/main/install-pi.sh | sh
 #
 # Override the repo or install location with env vars:
-#   LINUTIL_REPO=tuxlux40/linutil
+#   LINUTIL_REPO=TuxLux40/linutil
 #   LINUTIL_INSTALL_DIR=/usr/local/bin
 {
 rc=$(printf '\033[0m')
@@ -25,7 +25,7 @@ check() {
     fi
 }
 
-REPO=${LINUTIL_REPO:-tuxlux40/linutil}
+REPO=${LINUTIL_REPO:-TuxLux40/linutil}
 INSTALL_DIR=${LINUTIL_INSTALL_DIR:-/usr/local/bin}
 
 arch=$(uname -m)
@@ -56,5 +56,5 @@ fi
 check $? "Installing to $INSTALL_DIR/linutil"
 
 printf '%slinutil installed to %s/linutil%s\n' "$green" "$INSTALL_DIR" "$rc"
-printf 'Run it with: sudo linutil\n'
+printf 'Run it with: linutil\n'
 } # End of wrapping

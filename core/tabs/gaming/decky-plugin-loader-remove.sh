@@ -15,9 +15,13 @@ removeDeckyLoader() {
     fi
 
     # Download and execute the removal script
-    if bash <(curl -sSL https://raw.githubusercontent.com/unlbslk/arch-deckify/refs/heads/main/remove_deckyloader.sh); then
+    tmp=$(mktemp)
+    if curl -fsSL https://raw.githubusercontent.com/unlbslk/arch-deckify/refs/heads/main/remove_deckyloader.sh -o "$tmp" \
+        && bash "$tmp"; then
+        rm -f "$tmp"
         printf "%b\n" "${GREEN}Decky Plugin Loader removed successfully.${RC}"
     else
+        rm -f "$tmp"
         printf "%b\n" "${RED}Error: Failed to remove Decky Plugin Loader.${RC}"
         exit 1
     fi

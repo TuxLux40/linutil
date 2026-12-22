@@ -161,11 +161,11 @@ installExtraDevTools() {
         printf "%b\n" "${YELLOW}Setting up uv shell completions...${RC}"
         if [ -f "$HOME/.bashrc" ]; then
             grep -q 'uv generate-shell-completion bash' "$HOME/.bashrc" 2>/dev/null || \
-                printf '\neval "$(uv generate-shell-completion bash)"\n' >> "$HOME/.bashrc"
+                printf "\neval \"\$(uv generate-shell-completion bash)\"\n" >> "$HOME/.bashrc"
         fi
         if [ -f "$HOME/.zshrc" ]; then
             grep -q 'uv generate-shell-completion zsh' "$HOME/.zshrc" 2>/dev/null || \
-                printf '\neval "$(uv generate-shell-completion zsh)"\n' >> "$HOME/.zshrc"
+                printf "\neval \"\$(uv generate-shell-completion zsh)\"\n" >> "$HOME/.zshrc"
         fi
         FISH_CONF="$HOME/.config/fish/conf.d"
         if [ -d "$FISH_CONF" ]; then
